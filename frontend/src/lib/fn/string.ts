@@ -17,6 +17,8 @@ export const camelCaseToSpaces = (input: string) => {
   return input.replace(/([a-z])([A-Z])/g, "$1 $2");
 };
 
+export const shellQuote = (value: string) => `'${value.replace(/'/g, "'\\''")}'`;
+
 export const toTitleCase = (str: string) => {
   return str
     .toLowerCase()

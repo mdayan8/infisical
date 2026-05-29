@@ -20,6 +20,7 @@ import {
 } from "@app/components/v2";
 import { Badge } from "@app/components/v3/generic/Badge";
 import { useGetRelays } from "@app/hooks/api/relays/queries";
+import { shellQuote } from "@app/lib/fn/string";
 
 type Props = {
   isOpen: boolean;
@@ -42,16 +43,20 @@ export const AwsStartCommandDialog = ({ isOpen, onOpenChange, gatewayId, gateway
   const resolvedRelayName = relay.id === "_auto" ? "" : relay.name;
 
   const cliCommand = useMemo(() => {
-    const relayPart = resolvedRelayName ? ` --target-relay-name=${resolvedRelayName}` : "";
-    return `infisical gateway start ${gatewayName} --enroll-method=aws --gateway-id=${gatewayId}${relayPart} --domain=${siteURL}`;
+    const relayPart = resolvedRelayName
+      ? ` --target-relay-name=${shellQuote(resolvedRelayName)}`
+      : "";
+    return `infisical gateway start ${shellQuote(gatewayName)} --enroll-method=aws --gateway-id=${shellQuote(gatewayId)}${relayPart} --domain=${shellQuote(siteURL)}`;
   }, [gatewayName, gatewayId, resolvedRelayName, siteURL]);
 
   const systemdInstallCommand = useMemo(() => {
-    const relayPart = resolvedRelayName ? ` --target-relay-name=${resolvedRelayName}` : "";
-    return `sudo infisical gateway systemd install ${gatewayName} --enroll-method=aws --gateway-id=${gatewayId}${relayPart} --domain=${siteURL}`;
+    const relayPart = resolvedRelayName
+      ? ` --target-relay-name=${shellQuote(resolvedRelayName)}`
+      : "";
+    return `sudo infisical gateway systemd install ${shellQuote(gatewayName)} --enroll-method=aws --gateway-id=${shellQuote(gatewayId)}${relayPart} --domain=${shellQuote(siteURL)}`;
   }, [gatewayName, gatewayId, resolvedRelayName, siteURL]);
 
-  const startServiceCommand = `sudo systemctl start ${gatewayName}`;
+  const startServiceCommand = `sudo systemctl start ${shellQuote(gatewayName)}`;
 
   const copy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
